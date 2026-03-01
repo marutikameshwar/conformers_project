@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  node0:
+    build: .
+    image: voxscale:latest
+    container_name: voxscale-node0
+    environment:
+      # Required for PyTorch DDP
+      - MASTER_ADDR=node0
+      - MASTER_PORT=29500
+      - WORLD_SIZE=2
+      - RANK=0
+      - LOCAL_RANK=0
+      - DISTRIBUTED_BACKEND=gloo # Using gloo for cross-container CPU clustering on mock
+    volumes:
+      - .:/workspace/voxscale
+    command: python main.py
+    networks:
+      - voxscale_net
+
+  node1:
+    image: voxscale:latest
+    container_name: voxscale-node1
+    depends_on:
+      - node0
+    environment:
+      - MASTER_ADDR=node0
+      - MASTER_PORT=29500
+      - WORLD_SIZE=2
+      - RANK=1
+      - LOCAL_RANK=0 # Inside its own container it has 1 GPU/CPU, so local_rank 0
+      - DISTRIBUTED_BACKEND=gloo
+    volumes:
+      - .:/workspace/voxscale
+    command: python main.py
+    networks:
+      - voxscale_net
+
+networks:
+  voxscale_net:
+    driver: bridge

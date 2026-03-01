@@ -1,0 +1,26 @@
+model:
+  feature_dim: 80
+  num_layers: 16
+  num_heads: 8
+  ffn_dim: 512
+  depthwise_conv_kernel_size: 31
+  dropout: 0.1
+  use_flash_attention: true
+
+training:
+  batch_size: 32
+  epochs: 100
+  learning_rate: 0.0005
+  warmup_steps: 10000
+  mixed_precision: true
+  num_workers: 8
+
+data_augmentation:
+  use_noise: true
+  noise_snr_low: 5
+  noise_snr_high: 20
+  use_reverb: true
+
+distributed:
+  backend: "nccl" # Use nccl for Linux multi-GPU, or gloo for Windows/CPU
+  init_method: "env://"
